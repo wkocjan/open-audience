@@ -14,6 +14,12 @@ export type Platform = (typeof PLATFORMS)[number];
 /** A YouTube channel id (`UC…`), kept as it is; YouTube handles are case-insensitive. */
 export const isChannelId = (handle: string) => /^UC[\w-]{22}$/.test(handle);
 
+/**
+ * A LinkedIn personal profile is stored as `in/<slug>`; a company page is
+ * stored as its bare slug. The prefix keeps the two apart in one platform.
+ */
+export const isLinkedinPerson = (handle: string) => handle.startsWith("in/");
+
 type Metric = "views" | "likes" | "comments" | "shares";
 
 interface PlatformSpec {
@@ -92,15 +98,32 @@ export const PLATFORM_SPECS: Record<Platform, PlatformSpec> = {
   linkedin: {
     label: "LinkedIn",
     hosts: ["linkedin.com"],
-    url: (handle) => `https://www.linkedin.com/company/${handle}/`,
-    placeholder: "linkedin.com/company/name",
-    // The company page carries its newest posts.
+    url: (handle) =>
+      isLinkedinPerson(handle)
+        ? `https://www.linkedin.com/in/${handle.slice(3)}/`
+        : `https://www.linkedin.com/company/${handle}/`,
+    placeholder: "linkedin.com/company/name or linkedin.com/in/name",
+    // A company profile carries its newest posts in its one call. A personal
+    // profile needs two: its profile ($0.008) and its 20 newest posts ($0.05).
     requestsPerRead: 1,
-    usdPerRead: 0.001,
+    usdPerRead: 0.008,
     metrics: ["likes", "comments"],
-    usdPerPage: 0.001,
+    usdPerPage: 0.05,
   },
 };
+
+/** What one daily read of an account sends and costs, in USD. */
+export function readPlan(
+  platform: Platform,
+  handle: string,
+): { requests: number; dollars: number } {
+  if (platform === "linkedin" && isLinkedinPerson(handle))
+    return { requests: 2, dollars: 0.008 + 0.05 };
+  return {
+    requests: PLATFORM_SPECS[platform].requestsPerRead,
+    dollars: PLATFORM_SPECS[platform].usdPerRead,
+  };
+}
 
 /** Its colour token in src/client/styles/app.css, light and dark. */
 export const platformColor = (platform: Platform) =>

@@ -38,7 +38,7 @@ import {
   withDays,
 } from "@/lib/metrics";
 import { periodDates, periodSchema, type Period } from "@/lib/periods";
-import { PLATFORMS, PLATFORM_SPECS } from "@/lib/platforms";
+import { PLATFORMS, PLATFORM_SPECS, readPlan } from "@/lib/platforms";
 import type { Profile } from "./profiles";
 import { NotFound, assertProfile, findProject, listProjects } from "./projects";
 import { getSettings, type Settings } from "./settings";
@@ -479,7 +479,7 @@ export async function accountPage(
   return {
     ...detail,
     refresh: {
-      dollars: PLATFORM_SPECS[row.platform].usdPerRead,
+      dollars: readPlan(row.platform, row.handle).dollars,
       nextAt,
     },
   };

@@ -3,7 +3,7 @@ import { isAdmin } from "@every-app/sdk/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { competitors, orgSettings, profiles, projects } from "@/db/schema";
-import { PLATFORM_SPECS } from "@/lib/platforms";
+import { readPlan } from "@/lib/platforms";
 import type { Platform } from "@/db/schema";
 import {
   BUDGET_SLACK,
@@ -139,12 +139,15 @@ export async function readState(
   const perDay = rows
     .filter((row) => !row.paused)
     .reduce(
-      (total, row) => total + PLATFORM_SPECS[row.platform].requestsPerRead,
+      (total, row) => total + readPlan(row.platform, row.handle).requests,
       0,
     );
   const dollarsPerDay = rows
     .filter((row) => !row.paused)
-    .reduce((total, row) => total + PLATFORM_SPECS[row.platform].usdPerRead, 0);
+    .reduce(
+      (total, row) => total + readPlan(row.platform, row.handle).dollars,
+      0,
+    );
   return {
     accounts: rows.length,
     unread: rows.filter((row) => isClaimable(row, now)).length,
@@ -174,7 +177,7 @@ function costsByProject(
 ): ProjectCost[] {
   const byProject = new Map<string, ProjectCost>();
   for (const row of rows) {
-    const cost = row.paused ? 0 : PLATFORM_SPECS[row.platform].usdPerRead;
+    const cost = row.paused ? 0 : readPlan(row.platform, row.handle).dollars;
     let entry = byProject.get(row.projectId);
     if (!entry) {
       entry = {

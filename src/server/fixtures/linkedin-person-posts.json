@@ -1,0 +1,35 @@
+{
+  "code": 200,
+  "message": "Request successful. This request will incur a charge.",
+  "data": {
+    "data": [
+      {
+        "urn": "7500000000000000001",
+        "text": "Post 1 text",
+        "posted": "2026-12-14 21:49:19",
+        "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7500000000000000001/",
+        "reshared": false,
+        "num_likes": 31,
+        "num_comments": 4,
+        "num_reactions": 35,
+        "num_reposts": 2
+      },
+      {
+        "urn": "7500000000000000002",
+        "text": "Post 2 text",
+        "posted": "2026-12-10 17:53:17",
+        "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7500000000000000002/",
+        "reshared": false,
+        "num_likes": 7,
+        "num_comments": 0,
+        "num_reactions": 7,
+        "num_reposts": 1
+      }
+    ],
+    "paging": {
+      "count": 2,
+      "start": 0,
+      "pagination_token": "cGFnaW5hdGlvbl90b2tlbg=="
+    }
+  }
+}

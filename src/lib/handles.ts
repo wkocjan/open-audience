@@ -78,9 +78,9 @@ const NOT_ACCOUNTS = new Set([
 /** Paths past the handle to one of its posts: `/@x/video/…`, `/x/status/…`. */
 const POST_SUBROUTES = new Set(["status", "video", "photo"]);
 
-/** The path's prefix before the handle: a LinkedIn company, a YouTube channel id or custom name. */
+/** The path's prefix before the handle: LinkedIn company and personal pages, a YouTube channel id or custom name. */
 const PREFIXES: Partial<Record<Platform, string[]>> = {
-  linkedin: ["company"],
+  linkedin: ["company", "in"],
   youtube: ["channel", "c"],
 };
 
@@ -113,28 +113,38 @@ export function parseHandle(
     if (!fromHost) return null;
     platform = fromHost;
     const parts = asUrl.pathname.split("/").filter(Boolean);
-    const prefixed = PREFIXES[platform]?.includes(parts[0] ?? "") ?? false;
-    const afterHandle = parts[prefixed ? 2 : 1]?.toLowerCase() ?? "";
     const firstPart = parts[0]?.toLowerCase() ?? "";
+    const prefixed = PREFIXES[platform]?.includes(firstPart) ?? false;
+    const afterHandle = parts[prefixed ? 2 : 1]?.toLowerCase() ?? "";
     if (
       NOT_ACCOUNTS.has(firstPart) ||
       firstPart.endsWith(".php") ||
       POST_SUBROUTES.has(afterHandle)
     )
       return null;
-    // A person's LinkedIn, or a Facebook profile known only by its number (profile.php), can't be read.
-    if (platform === "linkedin" && parts[0] !== "company") return null;
+    // LinkedIn reads company pages and personal profiles; its other pages aren't accounts.
+    // A Facebook profile known only by its number (profile.php) can't be read.
+    if (
+      platform === "linkedin" &&
+      firstPart !== "company" &&
+      firstPart !== "in"
+    )
+      return null;
     if (platform === "facebook" && parts[0] === "people") return null;
     // youtube.com/channel/UC… names the channel by id, which the reader asks for as channelId.
     const first = prefixed ? parts[1] : parts[0];
     if (!first) return null;
-    handle = first;
+    handle =
+      platform === "linkedin" && firstPart === "in" ? `in/${first}` : first;
   }
   handle = handle.replace(/^@/, "").trim();
-  if (!/^[A-Za-z0-9._-]{1,64}$/.test(handle)) return null;
+  const personalLinkedin = platform === "linkedin" && /^in\//i.test(handle);
+  const slug = personalLinkedin ? handle.slice(3) : handle;
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(slug)) return null;
   // Handles are case-insensitive; keep one row per account.
-  if (!(platform === "youtube" && isChannelId(handle)))
-    handle = handle.toLowerCase();
+  if (platform === "youtube" && isChannelId(slug)) handle = slug;
+  else if (personalLinkedin) handle = `in/${slug.toLowerCase()}`;
+  else handle = slug.toLowerCase();
   return { platform, handle };
 }
 

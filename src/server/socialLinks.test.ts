@@ -42,6 +42,14 @@ describe("parseSocials", () => {
     });
   });
 
+  it("finds a personal LinkedIn profile", () => {
+    const html = `
+      <a href="https://www.linkedin.com/in/nefer.lopez/">person</a>`;
+    expect(parseSocials(html, "https://example.com/").handles).toEqual({
+      linkedin: "in/nefer.lopez",
+    });
+  });
+
   it("takes the account linked most often, the first one on a tie", () => {
     const html = `
       <a href="https://www.instagram.com/first/">a</a>
@@ -67,7 +75,6 @@ describe("parseSocials", () => {
       <a href="https://www.instagram.com/tv/abc/">tv</a>
       <a href="https://www.youtube.com/t/terms">yt terms</a>
       <a href="https://www.linkedin.com/shareArticle?url=a">l</a>
-      <a href="https://www.linkedin.com/in/someone">person</a>
       <a href="https://www.youtube.com/embed/abc">e</a>
       <a href="https://www.youtube.com/watch?v=abc">w</a>
       <a href="https://www.instagram.com/p/Cabc/">post</a>

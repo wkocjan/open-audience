@@ -3,6 +3,8 @@ import facebookPostsBody from "./fixtures/facebook-posts.json";
 import facebookProfileBody from "./fixtures/facebook-profile.json";
 import instagramProfileBody from "./fixtures/instagram-profile.json";
 import linkedinCompanyBody from "./fixtures/linkedin-company.json";
+import linkedinPersonBody from "./fixtures/linkedin-person.json";
+import linkedinPersonPostsBody from "./fixtures/linkedin-person-posts.json";
 import tiktokProfileBody from "./fixtures/tiktok-profile.json";
 import tiktokVideosBody from "./fixtures/tiktok-videos.json";
 import xProfileBody from "./fixtures/x-profile.json";
@@ -13,6 +15,7 @@ import {
   ScrapeError,
   facebookPosts,
   facebookProfile,
+  linkedinPersonPosts,
   linkedinPosts,
   linkedinProfile,
   instagramPosts,
@@ -113,6 +116,36 @@ describe("scrapeProfile", () => {
     expect(scrape.posts.length).toBeGreaterThan(0);
   });
 
+  it("reads a LinkedIn personal profile and its 20 newest posts", async () => {
+    const { fetcher, asked } = serve({
+      "/call/tikhub.x.linkedin-web-v2-get-user-profile": [
+        200,
+        linkedinPersonBody,
+      ],
+      "/call/tikhub.x.linkedin-web-v2-get-user-posts": [
+        200,
+        linkedinPersonPostsBody,
+      ],
+    });
+    const scrape = await scrapeProfile(fetcher, "linkedin", "in/routeloop");
+    expect(asked.map((path) => path.split("?")[0])).toEqual([
+      "/call/tikhub.x.linkedin-web-v2-get-user-profile",
+      "/call/tikhub.x.linkedin-web-v2-get-user-posts",
+    ]);
+    expect(new URLSearchParams(asked[0]!.split("?")[1]).get("url")).toBe(
+      "https://www.linkedin.com/in/routeloop/",
+    );
+    expect(scrape.profile.followers).toBe(4321);
+    expect(scrape.posts[0]).toMatchObject({
+      postId: "7500000000000000001",
+      likes: 31,
+      comments: 4,
+      publishedAt: "2026-12-14T21:49:19.000Z",
+    });
+    // The personal posts endpoint has no older-page cursor.
+    expect(scrape.next).toBeNull();
+  });
+
   it.each([
     [401, "stop"],
     [402, "stop"],
@@ -148,6 +181,30 @@ describe("scrapeProfile", () => {
     });
     await expect(scrapeProfile(fetcher, "x", "a")).rejects.toThrow(
       /60 seconds/,
+    );
+  });
+
+  it("tells a per-call ceiling refusal from an empty balance", async () => {
+    const ceiling = serve({
+      "/call/scrapecreators/v1/tiktok/profile": new Response(
+        JSON.stringify({ error: "route_max_cost" }),
+        { status: 402, headers: { "X-Treg-Error-Code": "route_max_cost" } },
+      ),
+    });
+    await expect(scrapeProfile(ceiling.fetcher, "tiktok", "a")).rejects.toThrow(
+      /per-call limit/,
+    );
+    const empty = serve({
+      "/call/scrapecreators/v1/tiktok/profile": new Response(
+        JSON.stringify({ error: "insufficient_balance" }),
+        {
+          status: 402,
+          headers: { "X-Treg-Error-Code": "insufficient_balance" },
+        },
+      ),
+    });
+    await expect(scrapeProfile(empty.fetcher, "tiktok", "a")).rejects.toThrow(
+      /balance is empty/,
     );
   });
 
@@ -276,6 +333,22 @@ describe("parsers for Facebook and LinkedIn", () => {
       comments: 5,
       views: null,
       publishedAt: "2026-12-14T21:49:19.259Z",
+    });
+  });
+
+  it("reads a LinkedIn personal profile's followers and its posts", () => {
+    expect(linkedinProfile(linkedinPersonBody)).toMatchObject({
+      displayName: "Routeloop",
+      avatarUrl: "https://media.licdn.com/dms/image/routeloop_avatar",
+      followers: 4321,
+    });
+    expect(linkedinPersonPosts(linkedinPersonPostsBody)![0]).toMatchObject({
+      postId: "7500000000000000001",
+      url: "https://www.linkedin.com/feed/update/urn:li:activity:7500000000000000001/",
+      likes: 31,
+      comments: 4,
+      views: null,
+      publishedAt: "2026-12-14T21:49:19.000Z",
     });
   });
 });

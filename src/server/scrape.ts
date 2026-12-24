@@ -1,7 +1,7 @@
 import { GATEWAY_ERROR_HEADER, gatewayRefusal } from "@every-app/sdk/server";
 import type { Platform } from "@/db/schema";
 import { profileUrl } from "@/lib/handles";
-import { isChannelId } from "@/lib/platforms";
+import { isChannelId, isLinkedinPerson } from "@/lib/platforms";
 import { sumOrNull } from "@/lib/metrics";
 
 // Every read goes through treg, billed per call to the team's prepaid
@@ -9,10 +9,13 @@ import { sumOrNull } from "@/lib/metrics";
 // platforms from ScrapeCreators' endpoints, which treg relays.
 const TREG = "https://treg.to/call/";
 const RELAYED = `${TREG}scrapecreators`;
-// TikHub's LinkedIn company page often takes 15 seconds or more.
+// TikHub's LinkedIn reads often take 15 seconds or more.
 const REQUEST_TIMEOUT_MS = 45_000;
-/** treg picks no provider above this price per call, in USD. */
-const MAX_COST_PER_CALL = "0.005";
+/**
+ * The most one treg call may cost, in USD. The dearest read is a page of
+ * older LinkedIn posts at $0.05; a lower ceiling gets a 402 route_max_cost.
+ */
+const MAX_COST_PER_CALL = "0.06";
 
 interface ProfileStats {
   displayName: string | null;
@@ -196,6 +199,24 @@ function stepsFor(
       };
     }
     case "linkedin": {
+      if (isLinkedinPerson(handle)) {
+        // A personal profile's posts come from a second call. That endpoint
+        // returns the 20 newest posts only: there is no cursor for older ones.
+        const posts = `${TREG}tikhub.x.linkedin-web-v2-get-user-posts`;
+        return {
+          profile: get(
+            `${TREG}tikhub.x.linkedin-web-v2-get-user-profile`,
+            byUrl,
+          ),
+          readProfile: linkedinProfile,
+          posts: get(posts, byUrl),
+          readPosts: linkedinPersonPosts,
+          readNext: () => null,
+          older: (cursor) => fetchPage(posts, { ...byUrl, start: cursor }),
+          readOlder: linkedinPersonPosts,
+          readOlderNext: () => null,
+        };
+      }
       // The company page carries its newest posts; older ones come from its
       // posts list, by offset.
       const posts = `${TREG}tikhub.x.linkedin-web-v2-get-company-posts`;
@@ -475,11 +496,16 @@ async function request(
 /** Whether treg charges for an answer with this status: never for a 5xx or a 429. */
 export const charged = (status: number) => status !== 429 && status < 500;
 
-/** A refusal no other account can get past, known from the answer's status and headers alone. */
+/** A refusal no other account can get past, known from the answer's status and headers. */
 export function stopFor(response: Response): ScrapeError | null {
   if (response.headers.has(GATEWAY_ERROR_HEADER))
     return new ScrapeError("The Gateway refused the request.", "stop");
   if (response.status === 402) {
+    if (response.headers.get("X-Treg-Error-Code") === "route_max_cost")
+      return new ScrapeError(
+        `treg refused the call: it costs more than OpenAudience's $${MAX_COST_PER_CALL} per-call limit.`,
+        "stop",
+      );
     return new ScrapeError(
       "Your treg balance is empty. Top up at treg.to.",
       "stop",
@@ -722,14 +748,17 @@ export function facebookPosts(body: Json): PostStats[] | null {
   );
 }
 
-// LinkedIn, from TikHub: one call gives the company page's followers and
-// its newest posts with likes and comments.
+// LinkedIn, from TikHub. A company page's one call gives its followers and
+// newest posts; a personal profile's followers and newest posts are two calls.
 export function linkedinProfile(body: Json): ProfileStats {
-  const company = body.data ?? {};
+  const account = body.data ?? {};
+  const name =
+    str(account.name) ??
+    str([account.first_name, account.last_name].filter(Boolean).join(" "));
   return {
-    displayName: str(company.name),
-    avatarUrl: str(company.logo),
-    followers: num(company.followers),
+    displayName: name,
+    avatarUrl: str(account.logo) ?? str(account.avatar),
+    followers: num(account.followers ?? account.follower_count),
     postsCount: null,
   };
 }
@@ -749,6 +778,34 @@ export function linkedinPosts(body: Json): PostStats[] | null {
           views: null,
           likes: num(post.likes_count),
           comments: num(post.comments_count),
+          shares: null,
+        },
+      ];
+    }) ?? null
+  );
+}
+
+/** A personal profile's 20 newest posts, from TikHub's member posts endpoint. */
+export function linkedinPersonPosts(body: Json): PostStats[] | null {
+  return (
+    list(body.data?.data)?.flatMap((post) => {
+      const id = str(post.urn) ?? str(post.id);
+      const url = str(post.post_url) ?? str(post.url);
+      if (!id || !url) return [];
+      const posted = str(post.posted);
+      return [
+        {
+          postId: id,
+          url,
+          text: str(post.text),
+          // TikHub's `posted` is "YYYY-MM-DD HH:MM:SS" with no offset.
+          publishedAt:
+            posted && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(posted)
+              ? iso(`${posted.replace(" ", "T")}Z`)
+              : iso(posted ?? post.created_at),
+          views: null,
+          likes: num(post.num_likes ?? post.likes_count),
+          comments: num(post.num_comments ?? post.comments_count),
           shares: null,
         },
       ];

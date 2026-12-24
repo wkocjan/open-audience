@@ -4,6 +4,8 @@ import * as schema from "@/db/schema";
 import { testDatabase, type TestDatabase } from "@/test/database";
 import { MAX_PROFILES } from "./profiles";
 import { ScrapeError, type Source } from "./scrape";
+import linkedinPerson from "./fixtures/linkedin-person.json";
+import linkedinPersonPosts from "./fixtures/linkedin-person-posts.json";
 import xProfile from "./fixtures/x-profile.json";
 import xTweets from "./fixtures/x-tweets.json";
 
@@ -49,6 +51,55 @@ const direct = (fetcher: typeof fetch): Source => ({
 });
 
 describe("daily run", () => {
+  it("reads a LinkedIn personal profile's newest posts and no older history", async () => {
+    const project = await projects.createProject("org-linkedin", { name: "L" });
+    const [profile] = await projects.addAccounts("org-linkedin", {
+      projectId: project.id,
+      handles: { linkedin: "https://www.linkedin.com/in/routeloop/" },
+    });
+    expect(profile!.handle).toBe("in/routeloop");
+    const calls: string[] = [];
+    const source: typeof fetch = async (input) => {
+      const { pathname } = new URL(String(input));
+      calls.push(pathname);
+      return new Response(
+        JSON.stringify(
+          pathname.endsWith("get-user-profile")
+            ? linkedinPerson
+            : linkedinPersonPosts,
+        ),
+        { status: 200 },
+      );
+    };
+    const now = new Date("2026-12-16T06:00:00Z");
+    const report = await readMany(
+      async () => direct(source),
+      "org-linkedin",
+      [profile!.id],
+      { clock: () => now },
+    );
+    expect(report).toMatchObject({ read: 1, requests: 2 });
+    expect(calls).toEqual([
+      "/call/tikhub.x.linkedin-web-v2-get-user-profile",
+      "/call/tikhub.x.linkedin-web-v2-get-user-posts",
+    ]);
+    const [row] = await db
+      .select()
+      .from(schema.profiles)
+      .where(eq(schema.profiles.id, profile!.id));
+    expect(row).toMatchObject({
+      displayName: "Routeloop",
+      postsFrom: "2026-12-10T17:53:17.000Z",
+      historyCursor: null,
+    });
+    expect(
+      await db
+        .select()
+        .from(schema.posts)
+        .where(eq(schema.posts.profileId, profile!.id)),
+    ).toHaveLength(2);
+  });
+
   it("stores a day once, reads each organization through its own source and prunes old post metrics", async () => {
     const a = await projects.createProject("org-a", { name: "A" });
     const b = await projects.createProject("org-b", { name: "B" });
