@@ -42,6 +42,13 @@ describe("parseSocials", () => {
     });
   });
 
+  it("finds a Facebook profile known by its number", () => {
+    const html = `<a href="https://www.facebook.com/profile.php?id=100044377571572">f</a>`;
+    expect(parseSocials(html, "https://example.com/").handles).toEqual({
+      facebook: "100044377571572",
+    });
+  });
+
   it("takes the account linked most often, the first one on a tie", () => {
     const html = `
       <a href="https://www.instagram.com/first/">a</a>

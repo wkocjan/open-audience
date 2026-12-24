@@ -132,7 +132,10 @@ describe("handles on Facebook and LinkedIn", () => {
       parseHandle("https://www.linkedin.com/in/someone", "linkedin"),
     ).toBeNull();
     expect(
-      parseHandle("https://www.facebook.com/profile.php?id=123", "facebook"),
+      parseHandle("https://www.facebook.com/profile.php?id=abc", "facebook"),
+    ).toBeNull();
+    expect(
+      parseHandle("https://www.facebook.com/people/Some-Name/", "facebook"),
     ).toBeNull();
     expect(
       parseHandle("https://www.facebook.com/p/Some-Page-100064/", "facebook"),
@@ -140,6 +143,22 @@ describe("handles on Facebook and LinkedIn", () => {
     expect(
       parseHandle("https://www.linkedin.com/school/some-school/", "linkedin"),
     ).toBeNull();
+  });
+
+  it("reads a Facebook profile known by its number", () => {
+    const id = "100044377571572";
+    expect(
+      parseHandle(`https://www.facebook.com/profile.php?id=${id}`, "x"),
+    ).toEqual({ platform: "facebook", handle: id });
+    expect(
+      parseHandle(`https://m.facebook.com/people/Nefer-Lopez/${id}/`, "x"),
+    ).toEqual({ platform: "facebook", handle: id });
+    expect(profileUrl("facebook", id)).toBe(
+      `https://www.facebook.com/profile.php?id=${id}`,
+    );
+    expect(profileUrl("facebook", "routeloop")).toBe(
+      "https://www.facebook.com/routeloop",
+    );
   });
 
   it("keeps a YouTube channel id as it is and links it as a channel", () => {

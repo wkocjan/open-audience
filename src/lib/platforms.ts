@@ -14,6 +14,9 @@ export type Platform = (typeof PLATFORMS)[number];
 /** A YouTube channel id (`UC…`), kept as it is; YouTube handles are case-insensitive. */
 export const isChannelId = (handle: string) => /^UC[\w-]{22}$/.test(handle);
 
+/** A Facebook numeric profile id (`100044…`), which is read as profile.php?id=<id>. */
+const isFacebookId = (handle: string) => /^\d+$/.test(handle);
+
 type Metric = "views" | "likes" | "comments" | "shares";
 
 interface PlatformSpec {
@@ -82,8 +85,11 @@ export const PLATFORM_SPECS: Record<Platform, PlatformSpec> = {
   facebook: {
     label: "Facebook",
     hosts: ["facebook.com", "fb.com"],
-    url: (handle) => `https://www.facebook.com/${handle}`,
-    placeholder: "facebook.com/name",
+    url: (handle) =>
+      isFacebookId(handle)
+        ? `https://www.facebook.com/profile.php?id=${handle}`
+        : `https://www.facebook.com/${handle}`,
+    placeholder: "facebook.com/name or profile.php?id=123",
     requestsPerRead: 2,
     usdPerRead: 0.00376,
     metrics: ["views", "likes", "comments"],

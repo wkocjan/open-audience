@@ -142,7 +142,7 @@ export const tools = defineTools(
         }),
     },
     add_profile: {
-      description: `Track a public account on X, Instagram, TikTok, YouTube, Facebook (a Page), or LinkedIn (a company page) in a project, as its own account or a competitor's, and read it now. A handle the team already tracks is returned as it is, without a read. A read costs 1-3 paid requests a day; the first one also starts reading back through up to 90 days of posts, which go on in the background for a few minutes, for at most $0.50 per handle, and on X through 90 days of replies, for at most $0.10 more. At most ${MAX_PROFILES} accounts for the team.`,
+      description: `Track a public account on X, Instagram, TikTok, YouTube, Facebook (a Page or public personal profile), or LinkedIn (a company page) in a project, as its own account or a competitor's, and read it now. A handle the team already tracks is returned as it is, without a read. A read costs 1-3 paid requests a day; the first one also starts reading back through up to 90 days of posts, which go on in the background for a few minutes, for at most $0.50 per handle, and on X through 90 days of replies, for at most $0.10 more. At most ${MAX_PROFILES} accounts for the team.`,
       risk: "write",
       input: projects.addProfileInput,
       handler: (input, { user, env }) =>

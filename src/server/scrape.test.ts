@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import facebookPersonalBody from "./fixtures/facebook-personal.json";
 import facebookPostsBody from "./fixtures/facebook-posts.json";
 import facebookProfileBody from "./fixtures/facebook-profile.json";
 import instagramProfileBody from "./fixtures/instagram-profile.json";
@@ -111,6 +112,46 @@ describe("scrapeProfile", () => {
       "/call/getxapi.x.user.posts",
     ]);
     expect(scrape.posts.length).toBeGreaterThan(0);
+  });
+
+  it("reads a Facebook personal profile by its numeric id", async () => {
+    const { fetcher, asked } = serve({
+      "/call/scrapecreators/v1/facebook/profile": [200, facebookPersonalBody],
+      "/call/scrapecreators/v1/facebook/profile/posts": [
+        200,
+        facebookPostsBody,
+      ],
+    });
+    const scrape = await scrapeProfile(fetcher, "facebook", "100044377571572");
+    expect(asked.map((path) => path.split("?")[0])).toEqual([
+      "/call/scrapecreators/v1/facebook/profile",
+      "/call/scrapecreators/v1/facebook/profile/posts",
+    ]);
+    expect(new URLSearchParams(asked[0]!.split("?")[1]).get("url")).toBe(
+      "https://www.facebook.com/profile.php?id=100044377571572",
+    );
+    expect(scrape.profile).toMatchObject({
+      displayName: "Routeloop Personal",
+      followers: 1234,
+    });
+    expect(scrape.posts).toHaveLength(3);
+  });
+
+  it("explains that a private or age-gated Facebook profile can't be read", async () => {
+    const { fetcher } = serve({
+      "/call/scrapecreators/v1/facebook/profile": [
+        200,
+        { success: true, isPrivate: true, account_status: "private" },
+      ],
+    });
+    const failure = await scrapeProfile(fetcher, "facebook", "a").catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(ScrapeError);
+    expect((failure as ScrapeError).kind).toBe("account");
+    expect((failure as ScrapeError).message).toMatch(
+      /private or age-restricted/,
+    );
   });
 
   it.each([
