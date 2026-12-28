@@ -1593,9 +1593,12 @@ footer li a {
   padding-top: var(--edge);
 }
 
+/* As wide as the list under it, so the title and the text share an edge. */
 .changelog .panel {
+  width: min(100% - 2 * var(--edge), 40rem + 2 * var(--gutter));
+  margin-inline: auto;
   background: radial-gradient(
-      circle min(900px, 150vw) at 92% calc(100% + 120px),
+      circle min(640px, 150vw) at 92% calc(100% + 120px),
       #6f9ff1,
       #3f79e5 20%,
       #2f66d9 34%,
@@ -1613,13 +1616,18 @@ footer li a {
 }
 
 .changelog .panel::before {
-  right: -6%;
+  right: -14%;
   bottom: -90px;
-  width: 58%;
-  height: 130px;
-  border-radius: 50%;
-  background: var(--warm);
-  filter: blur(34px);
+  width: 84%;
+  height: 150px;
+  background: radial-gradient(
+    closest-side,
+    var(--warm) 30%,
+    rgb(255 224 186 / 0.74) 48%,
+    rgb(255 224 186 / 0.32) 68%,
+    rgb(255 224 186 / 0.08) 86%,
+    rgb(255 224 186 / 0)
+  );
 }
 
 .changelog .panel::after {
@@ -1629,17 +1637,17 @@ footer li a {
 }
 
 .changelog h1 {
-  margin-top: clamp(12px, 2.5vw, 32px);
+  margin-top: 12px;
   padding-inline: var(--gutter);
-  font-size: clamp(3.25rem, 8.1vw, 7.25rem);
+  font-size: clamp(3.25rem, 12vw, 6rem);
   line-height: 1;
   letter-spacing: -0.03em;
 }
 
 .changelog .line {
   position: relative;
-  height: clamp(220px, 26vw, 340px);
-  margin: clamp(-120px, -7vw, -16px) 0 20px;
+  height: 220px;
+  margin: -16px 0 20px;
 }
 
 .line svg {
