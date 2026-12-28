@@ -127,10 +127,36 @@ describe("handles on Facebook and LinkedIn", () => {
     });
   });
 
-  it("refuses what can't be read", () => {
+  it("reads a personal LinkedIn profile and keeps its kind", () => {
+    const person = { platform: "linkedin", handle: "in/nefer.lopez" };
     expect(
-      parseHandle("https://www.linkedin.com/in/someone", "linkedin"),
+      parseHandle("https://www.linkedin.com/in/Nefer.Lopez/", "x"),
+    ).toEqual(person);
+    expect(parseHandle("in/Nefer.Lopez", "linkedin")).toEqual(person);
+    for (const input of [
+      "https://www.linkedin.com/in/Michał-Żak/",
+      "https://www.linkedin.com/in/micha%C5%82-%C5%BCak/",
+      "in/michał-żak",
+    ])
+      expect(parseHandle(input, "linkedin")).toEqual({
+        platform: "linkedin",
+        handle: "in/michał-żak",
+      });
+    expect(parseHandle("in/a%2Fb", "linkedin")).toBeNull();
+    expect(profileUrl("linkedin", "in/nefer.lopez")).toBe(
+      "https://www.linkedin.com/in/nefer.lopez/",
+    );
+    expect(profileUrl("linkedin", "routeloop")).toBe(
+      "https://www.linkedin.com/company/routeloop/",
+    );
+  });
+
+  it("refuses what can't be read", () => {
+    expect(parseHandle("https://www.linkedin.com/in/", "linkedin")).toBeNull();
+    expect(
+      parseHandle("https://www.linkedin.com/school/some-school/", "linkedin"),
     ).toBeNull();
+    expect(parseHandle("in/someone", "x")).toBeNull();
     expect(
       parseHandle("https://www.facebook.com/profile.php?id=abc", "facebook"),
     ).toBeNull();

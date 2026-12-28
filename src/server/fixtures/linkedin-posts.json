@@ -1,0 +1,57 @@
+{
+  "elements": [
+    {
+      "id": "7500000000000000001",
+      "linkedinUrl": "https://www.linkedin.com/posts/routeloop_new-routes-activity-7500000000000000001-ab12",
+      "content": "Post 1 text",
+      "postedAt": {
+        "date": "2026-12-14T21:49:19.259Z",
+        "postedAgoShort": "4d"
+      },
+      "engagement": {
+        "likes": 42,
+        "comments": 5,
+        "shares": 3
+      }
+    },
+    {
+      "id": "7500000000000000002",
+      "linkedinUrl": "https://www.linkedin.com/posts/someone_news-activity-7500000000000000002-ab12",
+      "content": "Post 2 text",
+      "postedAt": {
+        "date": "2026-12-12T09:00:00.000Z",
+        "postedAgoShort": "4d"
+      },
+      "engagement": {
+        "likes": 900,
+        "comments": 80,
+        "shares": 70
+      },
+      "repostedBy": {
+        "name": "Routeloop"
+      }
+    },
+    {
+      "id": "7500000000000000003",
+      "linkedinUrl": "https://www.linkedin.com/posts/routeloop_hiring-activity-7500000000000000003-ab12",
+      "content": "Post 3 text",
+      "postedAt": {
+        "date": "2026-12-10T17:53:17.873Z",
+        "postedAgoShort": "4d"
+      },
+      "engagement": {
+        "likes": 7,
+        "comments": 0,
+        "shares": 0
+      }
+    }
+  ],
+  "pagination": {
+    "totalElements": 0,
+    "totalPages": 0,
+    "pageNumber": 1,
+    "pageSize": 50,
+    "paginationToken": "dG9rZW4="
+  },
+  "status": 200
+}

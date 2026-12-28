@@ -6,7 +6,7 @@ Social analytics for your brand and your competitors on X, Instagram, TikTok, Yo
 
 ![A project in OpenAudience: followers, growth and posting activity across six platforms](docs/screenshot.png)
 
-- **Cheap.** Ten accounts cost about $0.80 a month in API calls, billed by [treg](https://treg.to).
+- **Cheap.** Ten accounts cost about $1.20 a month in API calls, billed by [treg](https://treg.to).
 - **No logins.** It reads public profiles with one token: no OAuth and no per-platform apps, so a competitor's accounts are tracked the same way as yours.
 - **Yours.** It runs on your Gateway, in your Cloudflare account. The numbers stay there, and your agent can ask about them through MCP.
 
@@ -37,9 +37,9 @@ The Gateway holds the token and sends it only to treg; the app never sees it. Op
 
 ## Cost
 
-One read per account per day, at treg's prices: about $0.0017 for X with its replies, $0.001 for LinkedIn, $0.002 for Instagram and $0.004 for TikTok, YouTube and Facebook. Ten accounts across those platforms come to about $0.80 a month. Plus Cloudflare Workers, which an EveryApp Gateway already runs on. Settings shows the monthly estimate, per project and account.
+One read per account per day, at treg's prices: about $0.0017 for X with its replies, $0.002 for Instagram, $0.004 for TikTok, YouTube and Facebook, and $0.008 for LinkedIn. Ten accounts across those platforms come to about $1.20 a month. Plus Cloudflare Workers, which an EveryApp Gateway already runs on. Settings shows the monthly estimate, per project and account.
 
-A new account also gets its posts from the last 90 days, a page at a time: what fits in its first read, the rest in the background over the next minutes, as a Cloudflare Workflow. That costs at most $0.50 per account, once. A page holds about 20 posts on X, 10 to 30 on TikTok, YouTube, Instagram and LinkedIn, and 3 on Facebook, so on Facebook $0.50 reaches back about 800 posts. An X account's replies from the last 90 days come in its first reads too, at most $0.10 per account.
+A new account also gets its posts from the last 90 days, a page at a time: what fits in its first read, the rest in the background over the next minutes, as a Cloudflare Workflow. That costs at most $0.50 per account, once. A page holds about 20 posts on X, 10 to 30 on TikTok, YouTube and Instagram, up to 50 on LinkedIn, and 3 on Facebook, so on Facebook $0.50 reaches back about 800 posts. An X account's replies from the last 90 days come in its first reads too, at most $0.10 per account.
 
 What bounds the spend:
 
@@ -82,7 +82,7 @@ Trigger the daily run locally with `curl -X POST http://openaudience.localhost:8
 - Growth needs two daily reads; a new account shows its numbers today and lines from tomorrow.
 - A failed read is tried again the next day. A new account's older posts held back by a rate limit are tried again after 2, 4 and 8 minutes.
 - YouTube video lists carry views only, no likes or comments.
-- Facebook reads Pages and public personal profiles; LinkedIn reads company pages. LinkedIn posts carry likes and comments, no shares or views. A private or age-gated Facebook profile can't be read.
+- Facebook reads Pages and public personal profiles; LinkedIn reads company pages and public personal profiles. LinkedIn posts carry likes, comments and shares, no views. A private or age-gated Facebook profile can't be read.
 
 ## License
 

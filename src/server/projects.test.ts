@@ -869,6 +869,36 @@ describe("reads", () => {
     expect(report.stopped).toMatch(/balance/i);
   });
 
+  it("goes on to the other accounts when treg asks too much for one", async () => {
+    const project = await projects.createProject("org-dear", { name: "P" });
+    const added = await projects.addAccounts("org-dear", {
+      projectId: project.id,
+      handles: { linkedin: "dear", tiktok: "fine" },
+    });
+    const id = (platform: Platform) =>
+      added.find((profile) => profile.platform === platform)!.id;
+    const calls: string[] = [];
+    const report = await snapshot.readMany(
+      async () =>
+        direct(async (input) => {
+          const { pathname } = new URL(String(input));
+          calls.push(pathname);
+          return pathname.includes("linkedin")
+            ? new Response("{}", {
+                status: 402,
+                headers: { "X-Treg-Error-Code": "route_max_cost" },
+              })
+            : new Response(JSON.stringify(tiktokProfile), { status: 200 });
+        }),
+      "org-dear",
+      [id("linkedin"), id("tiktok")],
+      { clock: () => new Date("2026-12-11T06:00:00Z"), concurrency: 1 },
+    );
+    expect(report.stopped).toBeFalsy();
+    expect(report.results[id("linkedin")]).toMatchObject({ kind: "account" });
+    expect(calls).toContain("/call/scrapecreators/v1/tiktok/profile");
+  });
+
   it("sends nothing more once another account's read stopped the run", async () => {
     const project = await projects.createProject("org-halt", { name: "P" });
     const added = await projects.addAccounts("org-halt", {

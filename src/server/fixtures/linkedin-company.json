@@ -1,31 +1,11 @@
 {
-  "code": 200,
-  "message": "Request successful. This request will incur a charge.",
-  "data": {
-    "id": "routeloop",
+  "element": {
+    "id": "100000001",
+    "universalName": "routeloop",
     "name": "Routeloop",
-    "followers": 7986,
+    "linkedinUrl": "https://www.linkedin.com/company/routeloop/",
     "logo": "https://media.licdn.com/dms/image/routeloop_logo",
-    "url": "https://www.linkedin.com/company/routeloop",
-    "updates": [
-      {
-        "post_id": "7500000000000000001",
-        "post_url": "https://www.linkedin.com/posts/routeloop_new-routes-activity-7500000000000000001-ab12",
-        "date": "2026-12-14T21:49:19.259Z",
-        "time": "4d",
-        "text": "Post 1 text",
-        "likes_count": 42,
-        "comments_count": 5
-      },
-      {
-        "post_id": "7500000000000000002",
-        "post_url": "https://www.linkedin.com/posts/routeloop_hiring-activity-7500000000000000002-cd34",
-        "date": "2026-12-10T17:53:17.873Z",
-        "time": "1w",
-        "text": "Post 2 text",
-        "likes_count": 7,
-        "comments_count": 0
-      }
-    ]
-  }
+    "followerCount": 7986
+  },
+  "status": 200
 }

@@ -405,6 +405,35 @@ describe("older posts", () => {
     expect(calls.filter((call) => call.endsWith("profile"))).toHaveLength(1);
   });
 
+  it("fails only the account whose page of history treg asks too much for", async () => {
+    const orgId = "org-older-dear";
+    const id = await account(orgId);
+    const project = await projects.createProject(orgId, { name: "Second" });
+    const [other] = await projects.addAccounts(orgId, {
+      projectId: project.id,
+      handles: { x: "other" },
+    });
+    const { calls, fetcher } = timeline(12);
+    const dear: typeof fetch = async (input, init) =>
+      new URL(String(input)).searchParams.get("cursor") === "3"
+        ? new Response("{}", {
+            status: 402,
+            headers: { "X-Treg-Error-Code": "route_max_cost" },
+          })
+        : fetcher(input, init);
+    const report = await readMany(
+      async () => direct(dear),
+      orgId,
+      [id, other!.id],
+      { clock: () => now },
+    );
+    expect(report.results[id]).toMatchObject({ ok: false, kind: "account" });
+    expect(report.stopped).toBeFalsy();
+    expect((await row(id))!.lastError).toMatch(/asks more than/);
+    expect(await stored(id)).toBe(60);
+    expect(calls.filter((call) => call.endsWith("profile"))).toHaveLength(2);
+  });
+
   it("sends nothing past the hard stop and gives the day back", async () => {
     const orgId = "org-older-hardstop";
     const id = await account(orgId);

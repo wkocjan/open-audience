@@ -631,6 +631,8 @@ async function snapshotProfile(
           // Only posts that failed fail the read.
           if (kind === "pages") refusal = failure;
         }
+        // Too dear for this account only: the run goes on.
+        if (failure.tooDear && kind === "pages") refusal = failure;
         cutShort = true;
         return cursor;
       }
@@ -826,13 +828,13 @@ async function snapshotProfile(
       kind: postsError.kind === "missing" ? "account" : postsError.kind,
     };
   }
-  // What it read is stored; the refusal stops the run and shows on the account.
+  // What it read is stored; the refusal shows on the account.
   if (refusal)
     return {
       ok: false,
       requests,
       error: postsFailed(refusal.message),
-      kind: "stop",
+      kind: refusal.kind,
     };
   return { ok: true, requests, posts: kept.length };
 }

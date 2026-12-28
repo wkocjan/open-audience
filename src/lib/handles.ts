@@ -79,9 +79,9 @@ const NOT_ACCOUNTS = new Set([
 /** Paths past the handle to one of its posts: `/@x/video/…`, `/x/status/…`. */
 const POST_SUBROUTES = new Set(["status", "video", "photo"]);
 
-/** The path's prefix before the handle: a LinkedIn company, a YouTube channel id or custom name. */
+/** The path's prefix before the handle: a LinkedIn company or person, a YouTube channel id or custom name. */
 const PREFIXES: Partial<Record<Platform, string[]>> = {
-  linkedin: ["company"],
+  linkedin: ["company", "in"],
   youtube: ["channel", "c"],
 };
 
@@ -91,6 +91,14 @@ export function toUrl(raw: string): URL | null {
     return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
   } catch {
     return null;
+  }
+}
+
+function decoded(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
   }
 }
 
@@ -128,7 +136,7 @@ export function parseHandle(
         ? { platform, handle: id }
         : null;
     }
-    const prefixed = PREFIXES[platform]?.includes(parts[0] ?? "") ?? false;
+    const prefixed = PREFIXES[platform]?.includes(firstPart) ?? false;
     const afterHandle = parts[prefixed ? 2 : 1]?.toLowerCase() ?? "";
     if (
       NOT_ACCOUNTS.has(firstPart) ||
@@ -136,15 +144,19 @@ export function parseHandle(
       POST_SUBROUTES.has(afterHandle)
     )
       return null;
-    // A person's LinkedIn can't be read.
-    if (platform === "linkedin" && parts[0] !== "company") return null;
+    if (platform === "linkedin" && !prefixed) return null;
     // youtube.com/channel/UC… names the channel by id, which the reader asks for as channelId.
     const first = prefixed ? parts[1] : parts[0];
     if (!first) return null;
-    handle = first;
+    handle =
+      platform === "linkedin" && firstPart === "in" ? `in/${first}` : first;
   }
   handle = handle.replace(/^@/, "").trim();
-  if (!/^[A-Za-z0-9._-]{1,64}$/.test(handle)) return null;
+  if (platform === "linkedin") {
+    // LinkedIn's slugs keep a name's accents, escaped in a pasted URL.
+    handle = decoded(handle).normalize("NFC");
+    if (!/^(in\/)?[\p{L}\p{N}._-]{1,100}$/iu.test(handle)) return null;
+  } else if (!/^[A-Za-z0-9._-]{1,64}$/.test(handle)) return null;
   // Handles are case-insensitive; keep one row per account.
   if (!(platform === "youtube" && isChannelId(handle)))
     handle = handle.toLowerCase();

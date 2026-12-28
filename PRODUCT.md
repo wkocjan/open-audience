@@ -4,8 +4,8 @@
 
 Someone building one or more products who grows their reach on social media.
 Each product has its own accounts on X, Instagram, TikTok, YouTube, Facebook
-(Pages or public personal profiles) and LinkedIn (company pages), at most one
-per platform.
+(Pages or public personal profiles) and LinkedIn (company pages or public
+personal profiles), at most one per platform.
 
 ## The question it answers
 
@@ -33,4 +33,4 @@ that morning. A new account's last 90 days of posts cost at most $0.50, once.
 
 ## Not in scope
 
-Bluesky, Pinterest and personal LinkedIn profiles, posting or scheduling.
+Bluesky and Pinterest, posting or scheduling.

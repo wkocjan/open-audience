@@ -3,6 +3,8 @@ import facebookPostsBody from "./fixtures/facebook-posts.json";
 import facebookProfileBody from "./fixtures/facebook-profile.json";
 import instagramProfileBody from "./fixtures/instagram-profile.json";
 import linkedinCompanyBody from "./fixtures/linkedin-company.json";
+import linkedinPersonBody from "./fixtures/linkedin-person.json";
+import linkedinPostsBody from "./fixtures/linkedin-posts.json";
 import tiktokProfileBody from "./fixtures/tiktok-profile.json";
 import tiktokVideosBody from "./fixtures/tiktok-videos.json";
 import xProfileBody from "./fixtures/x-profile.json";
@@ -17,6 +19,7 @@ import {
   linkedinProfile,
   instagramPosts,
   instagramProfile,
+  scrapeOlderPosts,
   scrapeProfile,
   tiktokPosts,
   tiktokProfile,
@@ -254,18 +257,66 @@ describe("scrapeProfile", () => {
       kind: "stop",
     });
     const dead = serve({
-      "/call/tikhub.x.linkedin-web-v2-get-company-profile": [
+      "/call/harvestapi.linkedin.company.profile": [
         200,
-        {
-          code: 200,
-          data: { error: "HTTP 404 - dead page", error_code: "dead_page" },
-        },
+        { error: "Company not found", status: 404, element: null },
       ],
     });
     await expect(
       scrapeProfile(dead.fetcher, "linkedin", "a"),
     ).rejects.toMatchObject({ kind: "missing" });
   });
+
+  it("fails only this account when treg asks more than the ceiling", async () => {
+    const { fetcher } = serve({
+      "/call/harvestapi.linkedin.company.profile": new Response("{}", {
+        status: 402,
+        headers: { "X-Treg-Error": "1", "X-Treg-Error-Code": "route_max_cost" },
+      }),
+    });
+    await expect(scrapeProfile(fetcher, "linkedin", "a")).rejects.toMatchObject(
+      {
+        kind: "account",
+        message: expect.stringMatching(/asks more than/),
+      },
+    );
+  });
+
+  it.each([
+    ["routeloop", "company", "company", linkedinCompanyBody, 7986],
+    ["in/routeloop", "user", "profile", linkedinPersonBody, 4321],
+  ])(
+    "reads LinkedIn's %s and pages its posts",
+    async (handle, kind, param, profileBody, followers) => {
+      const profilePath = `/call/harvestapi.linkedin.${kind}.profile${kind === "user" ? ".main" : ""}`;
+      const postsPath = `/call/harvestapi.linkedin.${kind}.posts`;
+      const { fetcher, asked } = serve({
+        [profilePath]: [200, profileBody],
+        [postsPath]: [200, linkedinPostsBody],
+      });
+      const scrape = await scrapeProfile(fetcher, "linkedin", handle);
+      expect(scrape.profile).toMatchObject({
+        displayName: "Routeloop",
+        followers,
+      });
+      // The repost is someone else's post.
+      expect(scrape.posts).toHaveLength(2);
+      expect(scrape.next).toBe("page2:dG9rZW4=");
+      await scrapeOlderPosts(fetcher, "linkedin", handle, scrape.next!);
+      // An offset stored for the provider read before.
+      await scrapeOlderPosts(fetcher, "linkedin", handle, "20");
+      const [, , second, restarted] = asked.map((path) =>
+        Object.fromEntries(new URLSearchParams(path.split("?")[1])),
+      );
+      const page = `https://www.linkedin.com/${kind === "user" ? handle : `company/${handle}`}/`;
+      expect(second).toEqual({
+        [param]: page,
+        page: "2",
+        paginationToken: "dG9rZW4=",
+      });
+      expect(restarted).toEqual({ [param]: page, page: "1" });
+    },
+  );
 
   it("reads a YouTube channel id as channelId", async () => {
     const id = "UCrouteloop0000000000000";
@@ -302,14 +353,15 @@ describe("parsers for Facebook and LinkedIn", () => {
     expect(posts[0]!.publishedAt).toMatch(/^2026-12-/);
   });
 
-  it("reads a LinkedIn company's followers and its posts' likes and comments", () => {
+  it("reads LinkedIn's followers and its posts' likes, comments and shares", () => {
     expect(linkedinProfile(linkedinCompanyBody)).toMatchObject({
       followers: 7986,
     });
-    expect(linkedinPosts(linkedinCompanyBody)![0]).toMatchObject({
+    expect(linkedinPosts(linkedinPostsBody)![0]).toMatchObject({
       postId: "7500000000000000001",
       likes: 42,
       comments: 5,
+      shares: 3,
       views: null,
       publishedAt: "2026-12-14T21:49:19.259Z",
     });

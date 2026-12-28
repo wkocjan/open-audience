@@ -21,7 +21,7 @@ export default defineEveryApp({
   capabilities: {
     treg: {
       access: "read",
-      why: "Reads public profiles and recent posts once a day, one or two paid calls per account, plus up to $0.50 once per new account for its last 90 days of posts. Ten accounts cost about $0.75 a month.",
+      why: "Reads public profiles and recent posts once a day, one or two paid calls per account, plus up to $0.50 once per new account for its last 90 days of posts. Ten accounts cost about $1.20 a month.",
     },
   },
   features: {

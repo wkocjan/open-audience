@@ -67,7 +67,7 @@
   "questions": [
     {
       "question": "Is there a free Sprout Social alternative?",
-      "answer": "The OpenAudience code is free, but reading 20 accounts costs about $1.50 a month, on top of the $5 Cloudflare Workers Paid plan. It replaces the public analytics and competitor reports only."
+      "answer": "The OpenAudience code is free, but reading 20 accounts costs about $2.40 a month, on top of the $5 Cloudflare Workers Paid plan. It replaces the public analytics and competitor reports only."
     },
     {
       "question": "Can OpenAudience schedule posts?",

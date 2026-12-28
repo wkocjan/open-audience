@@ -14,6 +14,9 @@ export type Platform = (typeof PLATFORMS)[number];
 /** A YouTube channel id (`UC…`), kept as it is; YouTube handles are case-insensitive. */
 export const isChannelId = (handle: string) => /^UC[\w-]{22}$/.test(handle);
 
+/** A LinkedIn person, stored as `in/<slug>`; a company page is its bare slug. */
+export const isLinkedinPerson = (handle: string) => handle.startsWith("in/");
+
 /** A Facebook numeric profile id (`100044…`), which is read as profile.php?id=<id>. */
 export const isFacebookId = (handle: string) => /^\d{1,64}$/.test(handle);
 
@@ -98,13 +101,13 @@ export const PLATFORM_SPECS: Record<Platform, PlatformSpec> = {
   linkedin: {
     label: "LinkedIn",
     hosts: ["linkedin.com"],
-    url: (handle) => `https://www.linkedin.com/company/${handle}/`,
-    placeholder: "linkedin.com/company/name",
-    // The company page carries its newest posts.
-    requestsPerRead: 1,
-    usdPerRead: 0.001,
-    metrics: ["likes", "comments"],
-    usdPerPage: 0.001,
+    url: (handle) =>
+      `https://www.linkedin.com/${isLinkedinPerson(handle) ? handle : `company/${handle}`}/`,
+    placeholder: "linkedin.com/company/name or in/name",
+    requestsPerRead: 2,
+    usdPerRead: 0.008,
+    metrics: ["likes", "comments", "shares"],
+    usdPerPage: 0.004,
   },
 };
 

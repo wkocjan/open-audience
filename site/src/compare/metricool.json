@@ -62,7 +62,7 @@
   "questions": [
     {
       "question": "Is there a free alternative to Metricool?",
-      "answer": "The OpenAudience code is free, but reading 20 accounts costs about $1.50 a month, on top of the $5 Cloudflare Workers Paid plan. If you need $0, use Metricool’s Free plan."
+      "answer": "The OpenAudience code is free, but reading 20 accounts costs about $2.40 a month, on top of the $5 Cloudflare Workers Paid plan. If you need $0, use Metricool’s Free plan."
     },
     {
       "question": "Can I see a competitor’s reach?",

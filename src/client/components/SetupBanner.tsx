@@ -44,7 +44,7 @@ export function SetupBanner({
             <DialogTitle>Connect treg</DialogTitle>
             <DialogDescription className="text-pretty">
               OpenAudience reads public profiles and posts through treg, billed
-              to your treg balance: about $0.75 a month for 10 accounts.
+              to your treg balance: about $1.20 a month for 10 accounts.
             </DialogDescription>
           </DialogHeader>
           <ol className="mt-3 mb-1 grid list-decimal gap-4 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
