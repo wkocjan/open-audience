@@ -1557,6 +1557,16 @@ footer li a {
   padding-block: clamp(56px, 9vw, 112px);
 }
 
+.top {
+  width: var(--page);
+  margin-inline: auto;
+  padding-top: var(--edge);
+}
+
+.top + .doc {
+  padding-top: clamp(24px, 5vw, 64px);
+}
+
 .doc h1 {
   font-size: var(--display);
   line-height: 1.04;
@@ -1577,6 +1587,126 @@ footer li a {
 
 .doc a:not(.button) {
   color: var(--ink);
+}
+
+.changelog {
+  padding-top: var(--edge);
+}
+
+.changelog .panel {
+  background: radial-gradient(
+      circle min(900px, 150vw) at 92% calc(100% + 120px),
+      #6f9ff1,
+      #3f79e5 20%,
+      #2f66d9 34%,
+      #2359d0 64%,
+      var(--blue)
+    )
+    var(--blue);
+}
+
+.changelog .panel::before,
+.changelog .panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.changelog .panel::before {
+  right: -6%;
+  bottom: -90px;
+  width: 58%;
+  height: 130px;
+  border-radius: 50%;
+  background: var(--warm);
+  filter: blur(34px);
+}
+
+.changelog .panel::after {
+  inset: 0;
+  background: url("/grain.png") 0 0 / 128px;
+  opacity: 0.25;
+}
+
+.changelog h1 {
+  margin-top: clamp(12px, 2.5vw, 32px);
+  padding-inline: var(--gutter);
+  font-size: clamp(3.25rem, 8.1vw, 7.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.changelog .line {
+  position: relative;
+  height: clamp(220px, 26vw, 340px);
+  margin: clamp(-120px, -7vw, -16px) 0 20px;
+}
+
+.line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.line path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.line .next {
+  stroke-dasharray: 3 14;
+  stroke-linecap: round;
+}
+
+/* The dot is centred on the line, its version sits under it. */
+.line a {
+  position: absolute;
+  width: 44px;
+  height: 56px;
+  margin: -22px 0 0 -22px;
+  padding-top: 38px;
+  font: 500 0.8125rem/1.4 var(--mono);
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-decoration: none;
+}
+
+.line a::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #2359d0;
+  transition: scale 160ms var(--ease);
+}
+
+.line a:last-of-type::before {
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.35);
+}
+
+.line span {
+  position: absolute;
+  top: 4%;
+  right: var(--gutter);
+  font: italic 400 clamp(1.375rem, 2.4vw, 2rem) / 1.1 var(--serif);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .line a:hover::before {
+    scale: 1.25;
+  }
+}
+
+.changelog .doc {
+  padding-top: clamp(8px, 2vw, 24px);
 }
 
 .changelog section {

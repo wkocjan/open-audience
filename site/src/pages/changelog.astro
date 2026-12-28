@@ -1,4 +1,5 @@
 ---
+import Nav from "../components/Nav.astro";
 import Page from "../layouts/Page.astro";
 import { GITHUB, newTab } from "../links";
 
@@ -72,6 +73,20 @@ const releases: Release[] = [
   },
 ];
 
+// The line over the list: a dot for each of the latest releases, then the part
+// still in the works. In percent of the chart.
+const height = (x: number) => 90 - 66 * (x / 100) ** 1.5;
+const line = (from: number, to: number) =>
+  Array.from({ length: 41 }, (_, i) => from + ((to - from) * i) / 40)
+    .map((x, i) => `${i ? "L" : "M"}${x.toFixed(2)} ${height(x).toFixed(2)}`)
+    .join("");
+const LAST = 80;
+const latest = releases.slice(0, 7).reverse();
+const dots = latest.map(({ version }, i) => {
+  const x = LAST - (latest.length - 1 - i) * 12;
+  return { version, x, y: height(x) };
+});
+
 const day = (date: string) =>
   new Date(date).toLocaleDateString("en-US", {
     dateStyle: "long",
@@ -82,9 +97,31 @@ const day = (date: string) =>
 <Page
   title="Changelog · OpenAudience"
   description="What’s new in each version of OpenAudience, the open source social analytics app you run in your own Cloudflare account."
+  image={{
+    path: "/og/changelog.jpg",
+    alt: "OpenAudience changelog. A rising line with a dot for each release, its end still dashed.",
+  }}
 >
-  <main class="doc changelog">
-    <h1>Changelog</h1>
+  <main class="changelog">
+    <header class="panel">
+      <Nav />
+      <h1>Changelog</h1>
+      <div class="line">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={line(0, LAST)}></path>
+          <path class="next" d={line(LAST, 100)}></path>
+        </svg>
+        {
+          dots.map(({ version, x, y }) => (
+            <a href={`#v${version}`} style={`left: ${x}%; top: ${y}%`}>
+              {version}
+            </a>
+          ))
+        }
+        <span>in the works</span>
+      </div>
+    </header>
+    <div class="doc">
     {
       releases.map(({ version, date, changes, thanks }) => (
         <section id={`v${version}`}>
@@ -116,5 +153,6 @@ const day = (date: string) =>
         </section>
       ))
     }
+    </div>
   </main>
 </Page>

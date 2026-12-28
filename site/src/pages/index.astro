@@ -1,4 +1,5 @@
 ---
+import Nav from "../components/Nav.astro";
 import Page from "../layouts/Page.astro";
 import {
   accounts,
@@ -88,15 +89,7 @@ const schema = [
     <main>
       <div class="opening">
         <header class="hero panel">
-          <nav class="nav" aria-label="Site">
-            <a class="wordmark" href="/">OpenAudience</a>
-            <a class="nav-link" href={GITHUB} {...newTab}>
-              <svg class="icon" aria-hidden="true"
-                ><use href="#github"></use></svg
-              >
-              GitHub
-            </a>
-          </nav>
+          <Nav />
           <h1>See how fast you grow.</h1>
           <p class="lead">
             Track followers, views and engagement on your social media accounts.

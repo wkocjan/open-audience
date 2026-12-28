@@ -1,8 +1,9 @@
 ---
 import { comparisons } from "../../compare";
+import Nav from "../../components/Nav.astro";
 import Page from "../../layouts/Page.astro";
 import { badge, label } from "../../lib";
-import { GITHUB, newTab } from "../../links";
+import { newTab } from "../../links";
 import { PLATFORMS } from "@/lib/platforms";
 
 export const getStaticPaths = () =>
@@ -56,13 +57,7 @@ const schema = [
 >
   <main class="comparison">
     <header class="panel">
-      <nav class="nav" aria-label="Site">
-        <a class="wordmark" href="/">OpenAudience</a>
-        <a class="nav-link" href={GITHUB} {...newTab}>
-          <svg class="icon" aria-hidden="true"><use href="#github"></use></svg>
-          GitHub
-        </a>
-      </nav>
+      <Nav />
       <h1>{page.heading}</h1>
       <p class="lead">{page.summary}</p>
       <div class="actions">
