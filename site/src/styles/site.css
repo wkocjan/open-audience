@@ -1548,7 +1548,7 @@ footer li a {
   }
 }
 
-/* Privacy, terms and the 404 page */
+/* Privacy, terms, the changelog and the 404 page */
 
 .doc {
   width: min(100% - 2 * var(--edge) - 2 * var(--gutter), 40rem);
@@ -1577,6 +1577,57 @@ footer li a {
 
 .doc a:not(.button) {
   color: var(--ink);
+}
+
+.changelog section {
+  margin-top: 56px;
+  scroll-margin-top: 32px;
+}
+
+.changelog h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 0;
+}
+
+.changelog h2 a {
+  text-decoration: none;
+}
+
+.changelog time {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.changelog ul {
+  margin-top: 12px;
+  padding-left: 1.1em;
+  color: var(--muted);
+  line-height: 1.6;
+  list-style: disc;
+}
+
+.changelog li {
+  text-wrap: pretty;
+}
+
+.changelog li::marker {
+  color: var(--quiet);
+}
+
+.changelog li + li {
+  margin-top: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .changelog h2 a:hover {
+    text-decoration: underline;
+  }
 }
 
 .lost {

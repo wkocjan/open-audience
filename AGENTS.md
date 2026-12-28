@@ -71,4 +71,4 @@ pnpm e2e
 
 ## Releasing
 
-A GitHub release is published only from a `v*` tag, e.g. `v0.1.0` (`.github/workflows/release.yml`). Pushing to `main` publishes nothing.
+A GitHub release is published only from a `v*` tag, e.g. `v0.1.0` (`.github/workflows/release.yml`). Pushing to `main` publishes nothing. With each version, add its entry to `site/src/pages/changelog.astro` and deploy the site.

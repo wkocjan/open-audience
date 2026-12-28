@@ -4,6 +4,7 @@ import { comparisons } from "../compare";
 const PAGES = [
   "/",
   ...comparisons.map(({ path }) => path),
+  "/changelog/",
   "/privacy/",
   "/terms/",
 ];
